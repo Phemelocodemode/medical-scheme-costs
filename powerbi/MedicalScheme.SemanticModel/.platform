@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "MedicalScheme"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9c44e816-fd5e-5449-8134-d0140a91fcf2"
+  }
+}

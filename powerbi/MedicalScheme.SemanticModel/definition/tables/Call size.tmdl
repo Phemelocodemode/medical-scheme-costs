@@ -1,0 +1,18 @@
+table 'Call size'
+	lineageTag: c79c9aa0-46d0-50fc-8a65-e14434646951
+
+	column Calls
+		dataType: int64
+		isKey
+		lineageTag: 3fd78846-18f0-53fa-9a98-1d45f9d7dd93
+		summarizeBy: none
+		sourceColumn: Calls
+
+	partition 'Call size' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Calls = Int64.Type], {{250}, {500}, {1000}, {2000}})
+				in
+				    Source
+

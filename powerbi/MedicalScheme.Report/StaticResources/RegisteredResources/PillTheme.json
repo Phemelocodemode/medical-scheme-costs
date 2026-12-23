@@ -1,0 +1,82 @@
+{
+  "name": "PillTheme",
+  "dataColors": [
+    "#FF5A79",
+    "#7B5BD6",
+    "#1FAE93",
+    "#2B1A47",
+    "#B4B4CB",
+    "#FFB3C1",
+    "#BBA9EC",
+    "#8FD9CB"
+  ],
+  "background": "#ECE6F8",
+  "foreground": "#2B1A47",
+  "foregroundNeutralSecondary": "#655A7C",
+  "tableAccent": "#FF5A79",
+  "textClasses": {
+    "title": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 11,
+      "color": "#2B1A47"
+    },
+    "label": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 10,
+      "color": "#2B1A47"
+    },
+    "callout": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 22,
+      "color": "#2B1A47"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#ECE6F8"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#ECE6F8"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  },
+  "foregroundNeutralTertiary": "#655A7C",
+  "backgroundLight": "#FFFFFF",
+  "backgroundNeutral": "#D3D3E2"
+}

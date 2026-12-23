@@ -1,0 +1,73 @@
+table Calls
+	lineageTag: 5cda0de9-3915-5b2c-8071-95e21779e189
+
+	measure 'Calls chosen' = SELECTEDVALUE('Call size'[Calls], 1000)
+		formatString: 0
+		lineageTag: 3dc6a3b6-1f28-5705-beac-4f19549dea8e
+
+	/// Of 100 people phoned, how many were in hospital within 3 months
+	measure 'Found per 100 calls' = VAR _n = [Calls chosen] RETURN CALCULATE(DIVIDE(SUM(Calls[Found]), SUM(Calls[Phoned])) * 100, REMOVEFILTERS('Call size'), Calls[Calls] = _n)
+		formatString: 0
+		lineageTag: e6097717-bb05-5ae2-93b2-8795bb80f53d
+
+	measure 'Risk list, found per 100' = CALCULATE([Found per 100 calls], Calls[Method] = "Risk list")
+		formatString: 0
+		lineageTag: 5aeba813-7f67-5181-b989-e78a2f543580
+
+	measure 'Graphic: calls' =
+			VAR _n = [Calls chosen]
+			VAR _r0 = CALCULATE([Found per 100 calls], Calls[Method] = "Risk list")
+			VAR _d0 = CONCATENATEX(GENERATESERIES(0, 99), "<circle cx='" & (32 + MOD([Value], 25) * 14) & "' cy='" & (126 + INT([Value] / 25) * 14) & "' r='5.4' fill='" & IF([Value] < ROUND(_r0, 0), "#FF5A79", "#D3D3E2") & "'/>", "", [Value])
+			VAR _r1 = CALCULATE([Found per 100 calls], Calls[Method] = "Most expensive members")
+			VAR _d1 = CONCATENATEX(GENERATESERIES(0, 99), "<circle cx='" & (32 + MOD([Value], 25) * 14) & "' cy='" & (218 + INT([Value] / 25) * 14) & "' r='5.4' fill='" & IF([Value] < ROUND(_r1, 0), "#FF5A79", "#D3D3E2") & "'/>", "", [Value])
+			VAR _r2 = CALCULATE([Found per 100 calls], Calls[Method] = "Stopped collecting")
+			VAR _d2 = CONCATENATEX(GENERATESERIES(0, 99), "<circle cx='" & (32 + MOD([Value], 25) * 14) & "' cy='" & (310 + INT([Value] / 25) * 14) & "' r='5.4' fill='" & IF([Value] < ROUND(_r2, 0), "#FF5A79", "#D3D3E2") & "'/>", "", [Value])
+			VAR _r3 = CALCULATE([Found per 100 calls], Calls[Method] = "Anyone")
+			VAR _d3 = CONCATENATEX(GENERATESERIES(0, 99), "<circle cx='" & (32 + MOD([Value], 25) * 14) & "' cy='" & (402 + INT([Value] / 25) * 14) & "' r='5.4' fill='" & IF([Value] < ROUND(_r3, 0), "#FF5A79", "#D3D3E2") & "'/>", "", [Value])
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='472' height='484' viewBox='0 0 472 484'>" & "<rect x='0' y='0' width='472' height='484' rx='22' fill='#FFFFFF'/>" & "<text x='24' y='42' font-family='Trebuchet MS,Segoe UI,Arial' font-size='21' font-weight='700' fill='#2B1A47' text-anchor='start'>100 people a nurse phones</text>" & "<text x='24' y='66' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='400' fill='#655A7C' text-anchor='start'>Pink: in hospital for the condition within 3 months</text>" & "<text x='24' y='108' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='700' fill='#2B1A47' text-anchor='start'>Risk list: missed medicine, past stays, age</text>" & _d0 & "<text x='448' y='160' font-family='Trebuchet MS,Segoe UI,Arial' font-size='40' font-weight='700' fill='#FF5A79' text-anchor='end'>" & FORMAT(_r0, "0", "en-US") & "</text>" & "<text x='24' y='200' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='700' fill='#2B1A47' text-anchor='start'>Most expensive members</text>" & _d1 & "<text x='448' y='252' font-family='Trebuchet MS,Segoe UI,Arial' font-size='40' font-weight='700' fill='#2B1A47' text-anchor='end'>" & FORMAT(_r1, "0", "en-US") & "</text>" & "<text x='24' y='292' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='700' fill='#2B1A47' text-anchor='start'>Only people who stopped their medicine</text>" & _d2 & "<text x='448' y='344' font-family='Trebuchet MS,Segoe UI,Arial' font-size='40' font-weight='700' fill='#2B1A47' text-anchor='end'>" & FORMAT(_r2, "0", "en-US") & "</text>" & "<text x='24' y='384' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='700' fill='#2B1A47' text-anchor='start'>Anyone with a condition</text>" & _d3 & "<text x='448' y='436' font-family='Trebuchet MS,Segoe UI,Arial' font-size='40' font-weight='700' fill='#2B1A47' text-anchor='end'>" & FORMAT(_r3, "0", "en-US") & "</text>" & "<text x='24' y='470' font-family='Trebuchet MS,Segoe UI,Arial' font-size='13' font-weight='400' fill='#655A7C' text-anchor='start'>" & "Tested on 2026, with " & FORMAT(_n, "#,0", "en-US") & " calls a month" & "</text>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: a13e9990-df32-584e-87c4-ec53a3b8aadc
+		dataCategory: ImageUrl
+
+	column Method
+		dataType: string
+		lineageTag: 5668faf3-ddbe-59af-8fbd-74670067fe8e
+		summarizeBy: none
+		sourceColumn: method
+
+	column Month
+		dataType: dateTime
+		formatString: mmm
+		lineageTag: a2857945-04c1-5bc8-bd14-f3696934c67b
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Calls
+		dataType: int64
+		lineageTag: d92c466c-e425-5c63-8072-cd25cc6cb710
+		summarizeBy: none
+		sourceColumn: calls
+
+	column Phoned
+		dataType: int64
+		lineageTag: 5f2c5af3-b2aa-5591-914a-4c46e6c27388
+		summarizeBy: none
+		sourceColumn: phoned
+
+	column Found
+		dataType: double
+		lineageTag: 7fa232e3-ecf6-5858-9045-30a83f22ff60
+		summarizeBy: none
+		sourceColumn: found
+
+	partition Calls = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\lists.parquet"))
+				in
+				    Source
+

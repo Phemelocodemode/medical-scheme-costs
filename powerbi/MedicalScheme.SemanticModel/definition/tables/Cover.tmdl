@@ -1,0 +1,81 @@
+table Cover
+	lineageTag: 1a1f4b2e-6061-5a2e-a31b-9f3c9e639217
+
+	/// Paid claims for one member, January to November
+	measure 'Cost per member' = DIVIDE(SUM(Costs[Amount]), SUM(Cover[Months])) * 11
+		formatString: "R"#,0
+		lineageTag: 6bbe5093-062f-569c-9f58-9d6b55620f8f
+
+	measure 'Cost per member 2025' = CALCULATE([Cost per member], Costs[Year] = 2025, Cover[Year] = 2025)
+		formatString: "R"#,0
+		lineageTag: 69f91cf6-11f2-5673-9556-21298b2fdc3c
+
+	measure 'Cost per member 2026' = CALCULATE([Cost per member], Costs[Year] = 2026, Cover[Year] = 2026)
+		formatString: "R"#,0
+		lineageTag: 16c917f5-c66e-5a01-b7c1-a8b20e4fae23
+
+	/// How much more a member costs than a year ago
+	measure Rise = [Cost per member 2026] - [Cost per member 2025]
+		formatString: "R"#,0
+		lineageTag: 3246c68e-f820-5a57-80e3-762efc87d08b
+
+	/// The same care for each group, with the new mix of ages and conditions
+	measure 'Rise: older or sicker' =
+			VAR _t0 = CALCULATE(SUM(Cover[Months]), Cover[Year] = 2025) VAR _t1 = CALCULATE(SUM(Cover[Months]), Cover[Year] = 2026)
+			VAR _g = ADDCOLUMNS(VALUES(Groups[Group]), "@m0", CALCULATE(SUM(Cover[Months]), Cover[Year] = 2025), "@m1", CALCULATE(SUM(Cover[Months]), Cover[Year] = 2026), "@c0", CALCULATE(SUM(Costs[At old price]), Costs[Year] = 2025), "@c1", CALCULATE(SUM(Costs[At old price]), Costs[Year] = 2026))
+			RETURN SUMX(_g, (DIVIDE([@m1], _t1) - DIVIDE([@m0], _t0)) * DIVIDE([@c0], [@m0])) * 11
+		formatString: "R"#,0
+		lineageTag: f0d0e317-e797-5f97-86b0-f4ae3d73114c
+
+	/// More care for the same kind of person, at the old prices
+	measure 'Rise: more care' =
+			VAR _t0 = CALCULATE(SUM(Cover[Months]), Cover[Year] = 2025) VAR _t1 = CALCULATE(SUM(Cover[Months]), Cover[Year] = 2026)
+			VAR _g = ADDCOLUMNS(VALUES(Groups[Group]), "@m0", CALCULATE(SUM(Cover[Months]), Cover[Year] = 2025), "@m1", CALCULATE(SUM(Cover[Months]), Cover[Year] = 2026), "@c0", CALCULATE(SUM(Costs[At old price]), Costs[Year] = 2025), "@c1", CALCULATE(SUM(Costs[At old price]), Costs[Year] = 2026))
+			RETURN SUMX(_g, DIVIDE([@m1], _t1) * (DIVIDE([@c1], [@m1]) - DIVIDE([@c0], [@m0]))) * 11
+		formatString: "R"#,0
+		lineageTag: 5161dfc7-dddd-5e7d-a70e-e1f33f9b33ef
+
+	/// The same care costs more
+	measure 'Rise: prices' = [Rise] - [Rise: older or sicker] - [Rise: more care]
+		formatString: "R"#,0
+		lineageTag: 510a81e4-5d36-551c-ad7f-b7ff117cc01d
+
+	measure 'Graphic: why' =
+			VAR _d = [Rise] VAR _p = [Rise: prices] VAR _s = [Rise: older or sicker] VAR _u = [Rise: more care] VAR _a = [Cost per member 2025] VAR _b = [Cost per member 2026]
+			VAR _all = MAX(_p, 0) + MAX(_s, 0) + MAX(_u, 0)
+			VAR _np = ROUND(DIVIDE(MAX(_p, 0), _all) * 100, 0) VAR _ns = MIN(ROUND(DIVIDE(MAX(_s, 0), _all) * 100, 0), 100 - _np)
+			VAR _pills = CONCATENATEX(GENERATESERIES(0, 99), "<use href='#" & SWITCH(TRUE(), [Value] < _np, "p", [Value] < _np + _ns, "s", "u") & "' x='" & (48 + INT([Value] / 5) * 34) & "' y='" & (130 + MOD([Value], 5) * 45) & "'/>", "", [Value])
+			VAR _say = IF(_d > 0, "Of every R100 extra, R" & _np & " is higher prices, R" & _ns & " is older or sicker members and R" & (100 - _np - _ns) & " is more care", "Costs did not rise here")
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='760' height='440' viewBox='0 0 760 440'>" & "<defs><g id='p'><rect width='22' height='38' rx='11.0' fill='#FFFFFF'/><path d='M0,19.0 h22 v8.0 a11.0,11.0 0 0 1 -22,0z' fill='#FF5A79'/></g><g id='s'><rect width='22' height='38' rx='11.0' fill='#FFFFFF'/><path d='M0,19.0 h22 v8.0 a11.0,11.0 0 0 1 -22,0z' fill='#7B5BD6'/></g><g id='u'><rect width='22' height='38' rx='11.0' fill='#FFFFFF'/><path d='M0,19.0 h22 v8.0 a11.0,11.0 0 0 1 -22,0z' fill='#1FAE93'/></g></defs>" & "<text x='28' y='54' font-family='Trebuchet MS,Segoe UI,Arial' font-size='30' font-weight='700' fill='#2B1A47' text-anchor='start'>Why did costs go up?</text>" & "<text x='28' y='84' font-family='Trebuchet MS,Segoe UI,Arial' font-size='16' font-weight='400' fill='#655A7C' text-anchor='start'>" & "A member cost " & IF(_a < 0, "-R", "R") & FORMAT(ABS(_a), "#,0", "en-US") & " in 2025 and " & IF(_b < 0, "-R", "R") & FORMAT(ABS(_b), "#,0", "en-US") & " in 2026: " & FORMAT(DIVIDE(_d, _a), "+0%;-0%", "en-US") & "</text>" & "<rect x='28' y='110' width='706' height='250' rx='24' fill='#D3D3E2'/><rect x='35' y='117' width='692' height='236' rx='18' fill='none' stroke='#FFFFFF' stroke-width='2.5' stroke-dasharray='1 7' stroke-linecap='round'/>" & IF(_d > 0, _pills) & "<text x='28' y='384' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='700' fill='#2B1A47' text-anchor='start'>" & _say & "</text>" & "<circle cx='37' cy='414' r='9' fill='#FF5A79'/>" & "<text x='54' y='420' font-family='Trebuchet MS,Segoe UI,Arial' font-size='16' font-weight='700' fill='#2B1A47' text-anchor='start'>" & "Higher prices " & IF(_p < 0, "-R", "R") & FORMAT(ABS(_p), "#,0", "en-US") & "</text>" & "<circle cx='277' cy='414' r='9' fill='#7B5BD6'/>" & "<text x='294' y='420' font-family='Trebuchet MS,Segoe UI,Arial' font-size='16' font-weight='700' fill='#2B1A47' text-anchor='start'>" & "Older or sicker " & IF(_s < 0, "-R", "R") & FORMAT(ABS(_s), "#,0", "en-US") & "</text>" & "<circle cx='517' cy='414' r='9' fill='#1FAE93'/>" & "<text x='534' y='420' font-family='Trebuchet MS,Segoe UI,Arial' font-size='16' font-weight='700' fill='#2B1A47' text-anchor='start'>" & "More care used " & IF(_u < 0, "-R", "R") & FORMAT(ABS(_u), "#,0", "en-US") & "</text>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: d69f5abc-5b74-5f13-b80a-fd1ee322d354
+		dataCategory: ImageUrl
+
+	column Group
+		dataType: string
+		isHidden
+		lineageTag: e175926e-8076-59e3-9dcd-b80f107bf325
+		summarizeBy: none
+		sourceColumn: group_key
+
+	column Year
+		dataType: int64
+		lineageTag: d08c3ff5-99ec-57aa-acb1-7f0dc93f6a30
+		summarizeBy: none
+		sourceColumn: year
+
+	column Months
+		dataType: int64
+		lineageTag: 71f86fce-aa4b-538d-927d-5f3d458eface
+		summarizeBy: none
+		sourceColumn: member_months
+
+	partition Cover = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\cover.parquet"))
+				in
+				    Source
+

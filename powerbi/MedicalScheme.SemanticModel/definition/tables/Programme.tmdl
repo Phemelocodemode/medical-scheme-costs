@@ -1,0 +1,88 @@
+table Programme
+	lineageTag: e084a777-3149-50b9-8362-6889c4a50129
+
+	/// Stays in 2025 minus stays in 2026: what a before-and-after comparison shows
+	measure 'Seemed to avoid' = CALCULATE(MAX(Programme[Before]), REMOVEFILTERS('Programme months'), Programme[Who] = "In the programme") - CALCULATE(MAX(Programme[After]), REMOVEFILTERS('Programme months'), Programme[Who] = "In the programme")
+		formatString: #,0
+		lineageTag: 59818c44-ceae-5ae0-8b75-b0011f0bb56b
+
+	/// Stays the same kind of people would have had, minus the stays they had
+	measure 'Really avoided' = CALCULATE(MAX(Programme[Before]), REMOVEFILTERS('Programme months'), Programme[Who] = "In the programme") * CALCULATE(MAX(Programme[Left over]), REMOVEFILTERS('Programme months'), Programme[Who] <> "In the programme") - CALCULATE(MAX(Programme[After]), REMOVEFILTERS('Programme months'), Programme[Who] = "In the programme")
+		formatString: #,0
+		lineageTag: ef2263cd-eb20-570a-982b-847f55be44b5
+
+	measure 'Fee chosen' = SELECTEDVALUE(Fee[Fee], 350)
+		formatString: "R"0
+		lineageTag: 79bb088e-8a48-5c28-9d43-a987c814925e
+
+	measure 'Graphic: capsules' =
+			VAR _a = CALCULATE(MAX(Programme[Left over]), REMOVEFILTERS('Programme months'), Programme[Who] = "In the programme") VAR _b = CALCULATE(MAX(Programme[Left over]), REMOVEFILTERS('Programme months'), Programme[Who] <> "In the programme") VAR _e = 1 - DIVIDE(_a, _b)
+			VAR _se = SQRT(CALCULATE(MAX(Programme[Log variance]), REMOVEFILTERS('Programme months'), Programme[Who] = "In the programme") + CALCULATE(MAX(Programme[Log variance]), REMOVEFILTERS('Programme months'), Programme[Who] <> "In the programme")) VAR _lo = 1 - DIVIDE(_a, _b) * EXP(1.96 * _se) VAR _hi = 1 - DIVIDE(_a, _b) * EXP(-1.96 * _se)
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='760' height='440' viewBox='0 0 760 440'>" & "<defs><clipPath id='c48'><rect x='48' y='124' width='74' height='236' rx='37'/></clipPath><clipPath id='c142'><rect x='142' y='124' width='74' height='236' rx='37'/></clipPath><clipPath id='c300'><rect x='300' y='124' width='74' height='236' rx='37'/></clipPath><clipPath id='c394'><rect x='394' y='124' width='74' height='236' rx='37'/></clipPath></defs>" & "<text x='28' y='54' font-family='Trebuchet MS,Segoe UI,Arial' font-size='30' font-weight='700' fill='#2B1A47' text-anchor='start'>Did the programme work?</text>" & "<text x='28' y='84' font-family='Trebuchet MS,Segoe UI,Arial' font-size='15' font-weight='400' fill='#655A7C' text-anchor='start'>Hospital stays of people who had one in 2025. The 2025 capsule is full</text>" & "<rect x='48' y='124' width='74' height='236' rx='37' fill='#FFFFFF'/><g clip-path='url(#c48)'><rect x='48' y='" & (360 - INT(1 * 236)) & "' width='74' height='240' fill='#B4B4CB'/></g><rect x='48' y='124' width='74' height='236' rx='37' fill='none' stroke='#B4B4CB' stroke-width='4'/>" & "<rect x='142' y='124' width='74' height='236' rx='37' fill='#FFFFFF'/><g clip-path='url(#c142)'><rect x='142' y='" & (360 - INT(_a * 236)) & "' width='74' height='240' fill='#FF5A79'/></g><rect x='142' y='124' width='74' height='236' rx='37' fill='none' stroke='#B4B4CB' stroke-width='4'/>" & "<rect x='300' y='124' width='74' height='236' rx='37' fill='#FFFFFF'/><g clip-path='url(#c300)'><rect x='300' y='" & (360 - INT(1 * 236)) & "' width='74' height='240' fill='#B4B4CB'/></g><rect x='300' y='124' width='74' height='236' rx='37' fill='none' stroke='#B4B4CB' stroke-width='4'/>" & "<rect x='394' y='124' width='74' height='236' rx='37' fill='#FFFFFF'/><g clip-path='url(#c394)'><rect x='394' y='" & (360 - INT(_b * 236)) & "' width='74' height='240' fill='#7B5BD6'/></g><rect x='394' y='124' width='74' height='236' rx='37' fill='none' stroke='#B4B4CB' stroke-width='4'/>" & "<text x='85' y='384' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='400' fill='#655A7C' text-anchor='middle'>2025</text>" & "<text x='179' y='384' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='400' fill='#655A7C' text-anchor='middle'>2026</text>" & "<text x='337' y='384' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='400' fill='#655A7C' text-anchor='middle'>2025</text>" & "<text x='431' y='384' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='400' fill='#655A7C' text-anchor='middle'>2026</text>" & "<text x='132' y='410' font-family='Trebuchet MS,Segoe UI,Arial' font-size='16' font-weight='700' fill='#2B1A47' text-anchor='middle'>In the programme</text>" & "<text x='384' y='410' font-family='Trebuchet MS,Segoe UI,Arial' font-size='16' font-weight='700' fill='#2B1A47' text-anchor='middle'>Similar people, no programme</text>" & "<text x='179' y='116' font-family='Trebuchet MS,Segoe UI,Arial' font-size='22' font-weight='700' fill='#FF5A79' text-anchor='middle'>" & FORMAT(_a - 1, "0%", "en-US") & "</text>" & "<text x='431' y='116' font-family='Trebuchet MS,Segoe UI,Arial' font-size='22' font-weight='700' fill='#7B5BD6' text-anchor='middle'>" & FORMAT(_b - 1, "0%", "en-US") & "</text>" & "<text x='510' y='168' font-family='Trebuchet MS,Segoe UI,Arial' font-size='18' font-weight='700' fill='#2B1A47' text-anchor='start'>Most of the drop</text>" & "<text x='510' y='192' font-family='Trebuchet MS,Segoe UI,Arial' font-size='18' font-weight='700' fill='#2B1A47' text-anchor='start'>came by itself.</text>" & "<text x='510' y='226' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='400' fill='#655A7C' text-anchor='start'>The programme's own work:</text>" & "<text x='506' y='296' font-family='Trebuchet MS,Segoe UI,Arial' font-size='68' font-weight='700' fill='#1FAE93' text-anchor='start'>" & FORMAT(-_e, "0%", "en-US") & "</text>" & "<text x='510' y='324' font-family='Trebuchet MS,Segoe UI,Arial' font-size='16' font-weight='700' fill='#2B1A47' text-anchor='start'>fewer hospital stays</text>" & "<text x='510' y='350' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='400' fill='#655A7C' text-anchor='start'>" & "likely between " & FORMAT(_lo, "0%", "en-US") & " and " & FORMAT(_hi, "0%", "en-US") & "</text>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: 2fce4d2b-5112-5c8b-8e15-a12d5a1b9d72
+		dataCategory: ImageUrl
+
+	measure 'Graphic: prescription' =
+			VAR _p = CALCULATE(MAX(Programme[Price of a stay]), REMOVEFILTERS('Programme months'), Programme[Who] = "In the programme") VAR _n = CALCULATE(MAX(Programme[People]), REMOVEFILTERS('Programme months'), Programme[Who] = "In the programme") VAR _f = [Fee chosen]
+			VAR _s = [Seemed to avoid] * _p VAR _r = [Really avoided] * _p VAR _c = _n * _f * 11 VAR _net = _r - _c
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='472' height='470' viewBox='0 0 472 470'>" & "<rect x='0' y='0' width='472' height='470' rx='22' fill='#FFFFFF'/><path d='M0,92 V22 A22,22 0 0 1 22,0 H450 A22,22 0 0 1 472,22 V92Z' fill='#1FAE93'/><path d='M36,38 h14 v-14 h16 v14 h14 v16 h-14 v14 h-16 v-14 h-14z' fill='#FFFFFF'/>" & "<text x='100' y='42' font-family='Trebuchet MS,Segoe UI,Arial' font-size='21' font-weight='700' fill='#FFFFFF' text-anchor='start'>Is it worth the money?</text>" & "<text x='100' y='66' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='400' fill='#FFFFFF' text-anchor='start'>" & FORMAT(_n, "#,0", "en-US") & " people, January to November 2026" & "</text>" & "<text x='100' y='42' font-family='Trebuchet MS,Segoe UI,Arial' font-size='21' font-weight='700' fill='#FFFFFF' text-anchor='start'>Is it worth the money?</text>" & "<text x='28' y='138' font-family='Trebuchet MS,Segoe UI,Arial' font-size='16' font-weight='400' fill='#655A7C' text-anchor='start'>It looks like it saved</text>" & "<text x='444' y='138' font-family='Trebuchet MS,Segoe UI,Arial' font-size='24' font-weight='700' fill='#655A7C' text-anchor='end'>" & IF(_s < 0, "-R", "R") & FORMAT(ABS(_s) / 1000000, "0.0", "en-US") & "m" & "</text>" & "<path d='M352,131 h94' stroke='#FF5A79' stroke-width='4' stroke-linecap='round'/>" & "<text x='28' y='186' font-family='Trebuchet MS,Segoe UI,Arial' font-size='17' font-weight='700' fill='#2B1A47' text-anchor='start'>It really saved</text>" & "<text x='444' y='188' font-family='Trebuchet MS,Segoe UI,Arial' font-size='30' font-weight='700' fill='#2B1A47' text-anchor='end'>" & IF(_r < 0, "-R", "R") & FORMAT(ABS(_r) / 1000000, "0.0", "en-US") & "m" & "</text>" & "<text x='28' y='234' font-family='Trebuchet MS,Segoe UI,Arial' font-size='17' font-weight='700' fill='#2B1A47' text-anchor='start'>" & "It cost, at R" & _f & " a month" & "</text>" & "<text x='444' y='236' font-family='Trebuchet MS,Segoe UI,Arial' font-size='30' font-weight='700' fill='#2B1A47' text-anchor='end'>" & IF(_c < 0, "-R", "R") & FORMAT(ABS(_c) / 1000000, "0.0", "en-US") & "m" & "</text>" & "<path d='M28,262 H444' stroke='#B4B4CB' stroke-width='3' stroke-dasharray='1 8' stroke-linecap='round'/>" & "<text x='28' y='306' font-family='Trebuchet MS,Segoe UI,Arial' font-size='19' font-weight='700' fill='#2B1A47' text-anchor='start'>" & IF(_net >= 0, "Money left over", "Money lost") & "</text>" & "<text x='444' y='346' font-family='Trebuchet MS,Segoe UI,Arial' font-size='58' font-weight='700' text-anchor='end' fill='" & IF(_net >= 0, "#1FAE93", "#FF5A79") & "'>" & IF(_net < 0, "-R", "R") & FORMAT(ABS(_net) / 1000000, "0.0", "en-US") & "m" & "</text>" & "<text x='28' y='398' font-family='Trebuchet MS,Segoe UI,Arial' font-size='15' font-weight='700' fill='#2B1A47' text-anchor='start'>" & "Breaks even at R" & FORMAT(DIVIDE(_r, _n * 11), "#,0", "en-US") & " a month for each person." & "</text>" & "<text x='28' y='424' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='400' fill='#655A7C' text-anchor='start'>The fee is made up. Pick another one below to see</text>" & "<text x='28' y='443' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='400' fill='#655A7C' text-anchor='start'>when the programme stops paying for itself.</text>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: b39a1a3f-bfda-5177-b6bd-e65b03858b43
+		dataCategory: ImageUrl
+
+	column Who
+		dataType: string
+		lineageTag: 2e636bf0-e84d-5330-801a-f2ed2606b3aa
+		summarizeBy: none
+		sourceColumn: grp
+
+	column People
+		dataType: int64
+		lineageTag: ab3ad635-df88-5dd3-91bb-8553994daa23
+		summarizeBy: none
+		sourceColumn: people
+
+	column Before
+		dataType: double
+		lineageTag: eb4f3da9-dc52-5948-bd0c-4a80bb464f51
+		summarizeBy: none
+		sourceColumn: before
+
+	column After
+		dataType: double
+		lineageTag: 29c10767-45d3-504c-9fad-076bb59621a9
+		summarizeBy: none
+		sourceColumn: after
+
+	column 'Left over'
+		dataType: double
+		isHidden
+		lineageTag: 52a16733-8251-5d04-9c12-dcf1adbece37
+		summarizeBy: none
+		sourceColumn: left_over
+
+	column 'Log variance'
+		dataType: double
+		isHidden
+		lineageTag: a9db440a-aeae-5c4d-928a-4cf0ec147c80
+		summarizeBy: none
+		sourceColumn: log_var
+
+	column 'Price of a stay'
+		dataType: double
+		isHidden
+		lineageTag: e8c62918-9f4d-5fca-b062-750f1fa31547
+		summarizeBy: none
+		sourceColumn: stay_price
+
+	partition Programme = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\programme.parquet"))
+				in
+				    Source
+

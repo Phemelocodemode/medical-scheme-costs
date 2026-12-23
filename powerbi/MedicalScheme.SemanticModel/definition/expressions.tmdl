@@ -1,0 +1,5 @@
+expression DataFolder = "C:\medical-scheme-costs\data\report" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: df40f3bc-290b-50d1-a01f-13ceb7888ffb
+
+	annotation PBI_ResultType = Text
+

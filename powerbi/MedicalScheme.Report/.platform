@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "MedicalScheme"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4cc49e0f-b6ca-5d68-9e8c-b0b52e0dcb5f"
+  }
+}
