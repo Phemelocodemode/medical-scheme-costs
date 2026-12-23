@@ -1,0 +1,63 @@
+table Refills
+	lineageTag: e02df77f-e683-56ea-8952-a9d18fa7f5b9
+
+	/// Hospital stays for the condition in the next 3 months, for every 1,000 people
+	measure 'Stays per 1,000' = DIVIDE(SUM(Refills[Stays]), SUM(Refills[People])) * 1000
+		formatString: 0
+		lineageTag: 3d88c2f6-c5b3-5135-ac27-1c40cb7f6494
+
+	measure 'Stays per 1,000 without medicine' = CALCULATE([Stays per 1,000], Refills[Missed] = 3)
+		formatString: 0
+		lineageTag: 6c5d2731-5f26-5ff1-ae22-05c2ffe53abd
+
+	measure 'Graphic: packs' =
+			VAR _c = IF(HASONEVALUE(Refills[Condition]), SELECTEDVALUE(Refills[Condition]), "a chronic condition")
+			VAR _v0 = CALCULATE([Stays per 1,000], Refills[Missed] = 0)
+			VAR _v1 = CALCULATE([Stays per 1,000], Refills[Missed] = 1)
+			VAR _v2 = CALCULATE([Stays per 1,000], Refills[Missed] = 2)
+			VAR _v3 = CALCULATE([Stays per 1,000], Refills[Missed] = 3)
+			VAR _m = MAX(_v3, _v0)
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='760' height='410' viewBox='0 0 760 410'>" & "<defs><g id='l'><rect width='26' height='56' rx='13.0' fill='#FFFFFF'/><path d='M0,28.0 h26 v15.0 a13.0,13.0 0 0 1 -26,0z' fill='#FF5A79'/></g><g id='e'><rect width='26' height='56' rx='13' fill='#B4B4CB'/><path d='M7,16 l12,24 M19,16 l-12,24' stroke='#D3D3E2' stroke-width='3' stroke-linecap='round'/></g></defs>" & "<text x='28' y='54' font-family='Trebuchet MS,Segoe UI,Arial' font-size='30' font-weight='700' fill='#2B1A47' text-anchor='start'>Who needs a call?</text>" & "<text x='28' y='84' font-family='Trebuchet MS,Segoe UI,Arial' font-size='15' font-weight='400' fill='#655A7C' text-anchor='start'>" & "Medicine for " & _c & ": the last 3 months, and hospital stays in the next 3" & "</text>" & "<rect x='28' y='124' width='164' height='108' rx='20' fill='#D3D3E2'/><use href='#e' x='55' y='150'/><use href='#e' x='97' y='150'/><use href='#e' x='139' y='150'/><rect x='208' y='124' width='164' height='108' rx='20' fill='#D3D3E2'/><use href='#e' x='235' y='150'/><use href='#e' x='277' y='150'/><use href='#l' x='319' y='150'/><rect x='388' y='124' width='164' height='108' rx='20' fill='#D3D3E2'/><use href='#e' x='415' y='150'/><use href='#l' x='457' y='150'/><use href='#l' x='499' y='150'/><rect x='568' y='124' width='164' height='108' rx='20' fill='#D3D3E2'/><use href='#l' x='595' y='150'/><use href='#l' x='637' y='150'/><use href='#l' x='679' y='150'/>" & "<text x='110' y='256' font-family='Trebuchet MS,Segoe UI,Arial' font-size='13' font-weight='700' fill='#2B1A47' text-anchor='middle'>took it every month</text>" & "<rect x='28' y='" & (352 - INT(DIVIDE(_v0, _m) * 40)) & "' width='164' height='" & INT(DIVIDE(_v0, _m) * 40) & "' rx='6' fill='#1FAE93'/>" & "<text x='110' y='304' font-family='Trebuchet MS,Segoe UI,Arial' font-size='34' font-weight='700' fill='#1FAE93' text-anchor='middle'>" & FORMAT(_v0, "0", "en-US") & "</text>" & "<text x='290' y='256' font-family='Trebuchet MS,Segoe UI,Arial' font-size='13' font-weight='700' fill='#2B1A47' text-anchor='middle'>1 month left behind</text>" & "<rect x='208' y='" & (352 - INT(DIVIDE(_v1, _m) * 40)) & "' width='164' height='" & INT(DIVIDE(_v1, _m) * 40) & "' rx='6' fill='#FF5A79'/>" & "<text x='290' y='304' font-family='Trebuchet MS,Segoe UI,Arial' font-size='34' font-weight='700' fill='#FF5A79' text-anchor='middle'>" & FORMAT(_v1, "0", "en-US") & "</text>" & "<text x='470' y='256' font-family='Trebuchet MS,Segoe UI,Arial' font-size='13' font-weight='700' fill='#2B1A47' text-anchor='middle'>2 months left behind</text>" & "<rect x='388' y='" & (352 - INT(DIVIDE(_v2, _m) * 40)) & "' width='164' height='" & INT(DIVIDE(_v2, _m) * 40) & "' rx='6' fill='#FF5A79'/>" & "<text x='470' y='304' font-family='Trebuchet MS,Segoe UI,Arial' font-size='34' font-weight='700' fill='#FF5A79' text-anchor='middle'>" & FORMAT(_v2, "0", "en-US") & "</text>" & "<text x='650' y='256' font-family='Trebuchet MS,Segoe UI,Arial' font-size='13' font-weight='700' fill='#2B1A47' text-anchor='middle'>3 months left behind</text>" & "<rect x='568' y='" & (352 - INT(DIVIDE(_v3, _m) * 40)) & "' width='164' height='" & INT(DIVIDE(_v3, _m) * 40) & "' rx='6' fill='#FF5A79'/>" & "<text x='650' y='304' font-family='Trebuchet MS,Segoe UI,Arial' font-size='34' font-weight='700' fill='#FF5A79' text-anchor='middle'>" & FORMAT(_v3, "0", "en-US") & "</text>" & "<text x='28' y='388' font-family='Trebuchet MS,Segoe UI,Arial' font-size='15' font-weight='700' fill='#2B1A47' text-anchor='start'>" & "Hospital stays for every 1,000 people. Three months without medicine: " & FORMAT(DIVIDE(_v3, _v0), "0.0", "en-US") & " times as many" & "</text>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: 382e1c12-37c7-5e87-a7e5-6bd24dc0499f
+		dataCategory: ImageUrl
+
+	column Condition
+		dataType: string
+		lineageTag: 7f9445bf-a29c-5ef0-9726-f95835d83bdc
+		summarizeBy: none
+		sourceColumn: condition
+
+	column Region
+		dataType: string
+		lineageTag: ad33d0fb-ef4b-5932-bb3d-388482a02ff4
+		summarizeBy: none
+		sourceColumn: region
+
+	column Missed
+		dataType: int64
+		lineageTag: a50a61ad-b336-5fad-838d-ac76dd0700f8
+		summarizeBy: none
+		sourceColumn: missed
+
+	column People
+		dataType: int64
+		lineageTag: 77d4ab76-0513-5294-bfcd-8661f8a1b0fb
+		summarizeBy: none
+		sourceColumn: people
+
+	column Stays
+		dataType: double
+		lineageTag: 6d110232-5bf7-5513-b0e5-007aca808b47
+		summarizeBy: none
+		sourceColumn: stays
+
+	partition Refills = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\refills.parquet"))
+				in
+				    Source
+

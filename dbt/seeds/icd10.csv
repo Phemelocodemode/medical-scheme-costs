@@ -1,0 +1,13 @@
+code,kind,condition
+I10,Chronic medicine,Hypertension
+E119,Chronic medicine,Diabetes
+J459,Chronic medicine,Asthma
+E785,Chronic medicine,High cholesterol
+I639,Chronic stay,Hypertension
+E111,Chronic stay,Diabetes
+J46,Chronic stay,Asthma
+I219,Chronic stay,High cholesterol
+O809,Childbirth,
+S829,Injury,
+M179,Surgery,
+J189,Infection,

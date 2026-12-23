@@ -1,0 +1,8 @@
+relationship d806fefd-3ea2-5b39-a715-d13bbe59bad3
+	fromColumn: Cover.Group
+	toColumn: Groups.Group
+
+relationship 9aebe869-700b-53f6-8ee3-ad525e937c6e
+	fromColumn: Costs.Group
+	toColumn: Groups.Group
+

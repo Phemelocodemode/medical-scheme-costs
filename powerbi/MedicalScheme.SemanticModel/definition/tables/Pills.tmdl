@@ -1,0 +1,33 @@
+table Pills
+	lineageTag: 525737f3-b4d5-5f39-b1e4-420a41c30220
+
+	measure 'Graphic: five pills' =
+			VAR _5 = CALCULATE(SUM(Pills[Share]), Pills[Pill] <= 5)
+			VAR _dots = CONCATENATEX(GENERATESERIES(0, 99), "<circle cx='" & (42 + MOD([Value], 10) * 22) & "' cy='" & (48 + INT([Value] / 10) * 22) & "' r='8.5' fill='" & IF([Value] < 5, "#FF5A79", "#D3D3E2") & "'/>", "", [Value])
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='472' height='290' viewBox='0 0 472 290'>" & "<rect x='0' y='0' width='472' height='290' rx='22' fill='#FFFFFF'/>" & _dots & "<text x='280' y='62' font-family='Trebuchet MS,Segoe UI,Arial' font-size='21' font-weight='700' fill='#2B1A47' text-anchor='start'>5 of every 100</text>" & "<text x='280' y='88' font-family='Trebuchet MS,Segoe UI,Arial' font-size='21' font-weight='700' fill='#2B1A47' text-anchor='start'>members cost</text>" & "<text x='276' y='164' font-family='Trebuchet MS,Segoe UI,Arial' font-size='72' font-weight='700' fill='#FF5A79' text-anchor='start'>" & FORMAT(_5, "0%", "en-US") & "</text>" & "<text x='280' y='194' font-family='Trebuchet MS,Segoe UI,Arial' font-size='16' font-weight='700' fill='#2B1A47' text-anchor='start'>of all the money</text>" & "<text x='280' y='226' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='400' fill='#655A7C' text-anchor='start'>Half the members</text>" & "<text x='280' y='245' font-family='Trebuchet MS,Segoe UI,Arial' font-size='14' font-weight='400' fill='#655A7C' text-anchor='start'>" & "together cost " & FORMAT(CALCULATE(SUM(Pills[Share]), Pills[Pill] > 50), "0%", "en-US") & "</text>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: 81b7c3ac-204a-5e45-a842-2e15fb2322db
+		dataCategory: ImageUrl
+
+	column Pill
+		dataType: int64
+		lineageTag: b7b0d43a-f0e4-5246-9d65-a759f02f1eb2
+		summarizeBy: none
+		sourceColumn: pill
+
+	column Share
+		dataType: double
+		isHidden
+		lineageTag: 2bc5f772-be79-5160-9bc2-9b5306e225f9
+		summarizeBy: none
+		sourceColumn: share
+
+	partition Pills = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\pills.parquet"))
+				in
+				    Source
+

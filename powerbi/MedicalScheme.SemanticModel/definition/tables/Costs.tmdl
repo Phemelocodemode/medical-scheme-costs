@@ -1,0 +1,50 @@
+table Costs
+	lineageTag: bc5e1960-f4a1-5b7f-b7a5-3dbf69f1325f
+
+	column Group
+		dataType: string
+		isHidden
+		lineageTag: dd3fba27-09d1-50d3-8dba-b24eafc393b9
+		summarizeBy: none
+		sourceColumn: group_key
+
+	column Year
+		dataType: int64
+		lineageTag: 81908950-aa05-5aa8-81bd-9e002f575ac4
+		summarizeBy: none
+		sourceColumn: year
+
+	column Care
+		dataType: string
+		lineageTag: 7bb6a1be-92c6-57c9-a79b-0869371d75f4
+		summarizeBy: none
+		sourceColumn: kind
+
+	column Claims
+		dataType: int64
+		lineageTag: d079a0a7-c500-57e7-b41f-6af99da2986a
+		summarizeBy: none
+		sourceColumn: claims
+
+	column Amount
+		dataType: double
+		formatString: "R"#,0
+		lineageTag: 6292b7a7-2adc-5d8c-af59-8742ee72585f
+		summarizeBy: none
+		sourceColumn: amount
+
+	column 'At old price'
+		dataType: double
+		isHidden
+		lineageTag: edd9b5f0-fec1-55a3-b933-3f7151264e11
+		summarizeBy: none
+		sourceColumn: at_old_price
+
+	partition Costs = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\costs.parquet"))
+				in
+				    Source
+

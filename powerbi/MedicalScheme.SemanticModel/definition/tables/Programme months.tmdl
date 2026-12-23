@@ -1,0 +1,50 @@
+table 'Programme months'
+	lineageTag: ab28067f-5e57-5a8b-93a6-70b7257f2d1a
+
+	measure 'Stays per 1,000 a month' = DIVIDE(SUM('Programme months'[Stays]), SUM('Programme months'[People])) * 1000
+		formatString: 0
+		lineageTag: df5b290a-0ad3-5735-b3e1-14e00e747fcd
+
+	measure 'In the programme' = CALCULATE([Stays per 1,000 a month], 'Programme months'[Who] = "In the programme")
+		formatString: 0
+		lineageTag: 8f259ff6-f67c-56f1-a85e-a7039e404f56
+
+	measure 'Similar people, no programme' = CALCULATE([Stays per 1,000 a month], 'Programme months'[Who] <> "In the programme")
+		formatString: 0
+		lineageTag: 157e77d7-4731-5577-9668-de8a76f9d63c
+
+	column Who
+		dataType: string
+		lineageTag: cdc5b082-9f9f-5ad0-88bd-098c9299d9f7
+		summarizeBy: none
+		sourceColumn: grp
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yy
+		lineageTag: 37430203-c25e-5e70-bd12-bb9f88d6857d
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column People
+		dataType: int64
+		lineageTag: 273cd57c-3a5f-57c8-8c68-1c9272de3b90
+		summarizeBy: none
+		sourceColumn: people
+
+	column Stays
+		dataType: double
+		lineageTag: a38c9116-cab2-52d1-8549-1869e8895f3f
+		summarizeBy: none
+		sourceColumn: stays
+
+	partition 'Programme months' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\programme_months.parquet"))
+				in
+				    Source
+

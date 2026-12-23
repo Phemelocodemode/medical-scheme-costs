@@ -1,0 +1,8 @@
+name: scheme
+version: "1.0"
+profile: scheme
+models:
+  scheme:
+    staging: {+materialized: table, +schema: staging}
+    marts: {+materialized: table, +schema: marts}
+    report: {+materialized: table, +schema: report}

@@ -1,0 +1,152 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 852.38305001469371,
+            "y": 123
+          },
+          "nodeIndex": "Call size",
+          "nodeLineageTag": "c79c9aa0-46d0-50fc-8a65-e14434646951",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136.3830500146937,
+            "y": 27
+          },
+          "nodeIndex": "Calls",
+          "nodeLineageTag": "5cda0de9-3915-5b2c-8071-95e21779e189",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.38305001469359,
+            "y": -16.98511077960039
+          },
+          "nodeIndex": "Costs",
+          "nodeLineageTag": "bc5e1960-f4a1-5b7f-b7a5-3dbf69f1325f",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -25
+          },
+          "nodeIndex": "Cover",
+          "nodeLineageTag": "1a1f4b2e-6061-5a2e-a31b-9f3c9e639217",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420.3830500146937,
+            "y": 123
+          },
+          "nodeIndex": "Fee",
+          "nodeLineageTag": "b368c4ad-96a2-56b6-b5bd-73b94fa73866",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.20156119318517,
+            "y": 39.859587180245285
+          },
+          "nodeIndex": "Groups",
+          "nodeLineageTag": "8fe8d0c0-2a41-5887-999a-ba62f7238eeb",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704.3830500146937,
+            "y": 99
+          },
+          "nodeIndex": "Pills",
+          "nodeLineageTag": "525737f3-b4d5-5f39-b1e4-420a41c30220",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1988.3830500146937,
+            "y": 25
+          },
+          "nodeIndex": "Programme",
+          "nodeLineageTag": "e084a777-3149-50b9-8362-6889c4a50129",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2272.3830500146937,
+            "y": 51
+          },
+          "nodeIndex": "Programme months",
+          "nodeLineageTag": "ab28067f-5e57-5a8b-93a6-70b7257f2d1a",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2556.3830500146937,
+            "y": 39
+          },
+          "nodeIndex": "Refills",
+          "nodeLineageTag": "e02df77f-e683-56ea-8952-a9d18fa7f5b9",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,37 @@
+table Groups
+	lineageTag: 8fe8d0c0-2a41-5887-999a-ba62f7238eeb
+
+	column Group
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: a096483e-d8fd-504a-b6d0-7dc4f32cbbb9
+		summarizeBy: none
+		sourceColumn: group_key
+
+	column Region
+		dataType: string
+		lineageTag: bf0781a6-3ae5-5582-9ee8-1d271326240d
+		summarizeBy: none
+		sourceColumn: region
+
+	column Age
+		dataType: string
+		lineageTag: 47ecb45a-a96a-5886-b350-3b88bb00dc50
+		summarizeBy: none
+		sourceColumn: age_band
+
+	column Conditions
+		dataType: int64
+		lineageTag: 25cddc11-2512-586e-9492-d7292a45db23
+		summarizeBy: none
+		sourceColumn: conditions
+
+	partition Groups = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\groups.parquet"))
+				in
+				    Source
+

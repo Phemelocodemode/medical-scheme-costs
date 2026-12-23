@@ -1,0 +1,14 @@
+version: 2
+models:
+  - name: stg_claims
+    columns:
+      - {name: claim_no, data_tests: [unique, not_null]}
+      - {name: member_no, data_tests: [not_null, {relationships: {arguments: {to: ref('stg_members'), field: member_no}}}]}
+      - {name: kind, data_tests: [not_null]}
+      - {name: service_date, data_tests: [not_null]}
+  - name: stg_members
+    columns:
+      - {name: member_no, data_tests: [unique, not_null]}
+  - name: lists
+    columns:
+      - {name: method, data_tests: [{accepted_values: {arguments: {values: [Risk list, Most expensive members, Stopped collecting, Anyone]}}}]}

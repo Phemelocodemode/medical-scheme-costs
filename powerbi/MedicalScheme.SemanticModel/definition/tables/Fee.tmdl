@@ -1,0 +1,19 @@
+table Fee
+	lineageTag: b368c4ad-96a2-56b6-b5bd-73b94fa73866
+
+	column Fee
+		dataType: int64
+		isKey
+		formatString: "R"0
+		lineageTag: faaa84af-b21f-5997-bbd5-c6bc2b0add4e
+		summarizeBy: none
+		sourceColumn: Fee
+
+	partition Fee = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Fee = Int64.Type], {{200}, {350}, {500}, {800}, {1200}})
+				in
+				    Source
+
