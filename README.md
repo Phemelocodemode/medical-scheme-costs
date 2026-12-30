@@ -5,7 +5,7 @@ from hospitals, doctors and pharmacies, January 2025 to November 2026. Built wit
 **Power BI**.
 
 **The data is synthetic.** `pipeline/world.py` invents every member, illness and claim. No real person or scheme is
-involved. Built with AI assistance (Claude Code).
+involved.
 
 ![Power BI: why did costs go up](docs/report-page-1.png)
 
